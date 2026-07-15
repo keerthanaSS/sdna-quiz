@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strategic Capabilities Quiz - SDnA Unconference</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --error: #ef4444;
+      --border: #334155;
+      --accent: #ec4899;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      padding: 35px 30px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Event Badge */
+    .event-badge {
+      display: inline-block;
+      align-self: center;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(236, 72, 153, 0.2));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin: 0 auto 15px auto;
+      text-align: center;
+      width: fit-content;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      text-align: center;
+      background: linear-gradient(to right, #a5b4fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 30px;
+    }
+
+    /* Feature Chips on Main Page */
+    .team-chips {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      text-align: center;
+      flex: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Screen Styles */
+    .menu-screen, .quiz-screen, .result-screen {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Name Input Form */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 25px;
+    }
+
+    .input-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-field {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    /* Buttons */
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Quiz Info Elements */
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      transition: width 0.3s ease;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      margin-bottom: 15px;
+    }
+
+    .tag {
+      background: rgba(236, 72, 153, 0.15);
+      color: #f472b6;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      padding: 3px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 25px;
+      color: #f1f5f9;
+    }
+
+    /* Options UI */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .option {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .option:hover:not(.disabled) {
+      border-color: #64748b;
+      background: #243147;
+    }
+
+    .option.correct {
+      background: rgba(16, 185, 129, 0.15) !important;
+      border-color: var(--success) !important;
+      color: #a7f3d0;
+    }
+
+    .option.wrong {
+      background: rgba(239, 68, 68, 0.15) !important;
+      border-color: var(--error) !important;
+      color: #fca5a5;
+    }
+
+    .option.disabled {
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Results layout (Non-competitive showcase style) */
+    .showcase-graphic {
+      font-size: 4rem;
+      text-align: center;
+      margin: 10px 0 20px 0;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .welcome-text {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+
+    .result-text {
+      text-align: center;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .score-summary {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+      color: #94a3b8;
+    }
+
+    .score-summary strong {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 25px 20px;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="event-badge">SDnA Unconference &bull; Aug 4</div>
+    <h1>Strategic Capabilities</h1>
+    <div id="dynamic-subtitle" class="subtitle">Test what you know about eCOA, SBP and DA &mdash; new questions every round.</div>
+
+    <!-- START/MENU SCREEN -->
+    <div id="menu-screen" class="menu-screen">
+      <div class="team-chips">
+        <div class="chip">eCOA</div>
+        <div class="chip">SBP</div>
+        <div class="chip">DA</div>
+      </div>
+      
+      <div class="input-group">
+        <label for="username">Your Name</label>
+        <input type="text" id="username" class="input-field" placeholder="Enter your name to begin..." autocomplete="off">
+      </div>
+
+      <button id="start-btn" class="btn">Start the Quiz</button>
+    </div>
+
+    <!-- QUIZ INTERFACE SCREEN -->
+    <div id="quiz-screen" class="quiz-screen hidden">
+      <div class="progress-bar-container">
+        <div id="progress" class="progress-bar"></div>
+      </div>
+      <div class="quiz-meta">
+        <span id="question-count">Question 1 of 10</span>
+        <span id="team-tag" class="tag">ECOA</span>
+      </div>
+      <div id="question" class="question-text">Loading question...</div>
+      <div id="options" class="options-list">
+        <!-- Javascript renders options here -->
+      </div>
+      <button id="next-btn" class="btn hidden">Next Question</button>
+    </div>
+
+    <!-- RESULTS SCREEN (Friendly Showcase Style) -->
+    <div id="result-screen" class="result-screen hidden">
+      <div class="showcase-graphic">💡</div>
+      <div class="welcome-text" id="feedback-user">Thanks for participating!</div>
+      <div class="result-text" id="feedback-text">
+        Thank you for stopping by the SDnA kiosk and exploring the Strategic Capabilities corner!
+      </div>
+      <div class="score-summary">
+        You answered <strong id="final-score">0</strong> out of <strong id="total-questions">10</strong> questions correctly!
+      </div>
+      <button id="restart-btn" class="btn">Try Again (New Questions)</button>
+    </div>
+  </div>
+
+  <script>
+    // Full Integrated Dataset
+    const quizData = [
+      { "team": "ecoa", "q": "What is the name of Lilly’s own platform for collecting patient-reported outcomes?", "correct": "Atom5", "wrong": ["SORT", "MITRA", "DIVA"] },
+      { "team": "ecoa", "q": "What tool, powered by Power Apps, helps assign and manage eCOA resources?", "correct": "eCOA Resource Planner", "wrong": ["CDB Validation Automation", "Visit Projection Tracker", "SBP ACE"] },
+      { "team": "ecoa", "q": "The eCOA team cut its study build cycle time from 17 weeks down to about how many?", "correct": "Under 8 weeks", "wrong": ["12 weeks", "5 weeks", "15 weeks"] },
+      { "team": "ecoa", "q": "During the Conduct phase, what level of support does eCOA provide for system or build issues?", "correct": "Tier 2 support", "wrong": ["Tier 1 support", "Tier 3 support", "No direct support"] },
+      { "team": "ecoa", "q": "Which phase involves translations being implemented for an eCOA study?", "correct": "Study Build phase", "wrong": ["Planning phase", "Decommissioning phase", "Conduct phase"] },
+      { "team": "ecoa", "q": "Which of these has the eCOA team NOT been recognized with?", "correct": "Nobel Prize", "wrong": ["SDNA Star Award", "Innovator Award", "LRL Field Day win"] },
+      { "team": "sbp", "q": "What system does SBP use to build the clinical trial database?", "correct": "Veeva", "wrong": ["Atom5", "Power BI", "SAS"] },
+      { "team": "sbp", "q": "Which SBP tool automates test case creation and reduces manual validation effort?", "correct": "SBP ACE", "wrong": ["eCompare tool", "DBL Metrics", "CGM"] },
+      { "team": "sbp", "q": "What does SORT stand for?", "correct": "SBP Observation Reporting Tool", "wrong": ["Study Output Review Tracker", "Site Operations Reporting Tool", "SBP Onsite Review Team"] },
+      { "team": "sbp", "q": "Roughly how long does a Veeva CDMS build cycle take for the SBP team?", "correct": "5–6 weeks", "wrong": ["1–2 weeks", "10–12 weeks", "2–3 days"] },
+      { "team": "sbp", "q": "Roughly how long does a Veeva CDB build cycle take?", "correct": "1–2 weeks", "wrong": ["5–6 weeks", "3–4 months", "1 day"] },
+      { "team": "sbp", "q": "SBP’s work begins with reviewing which document?", "correct": "The Clinical Trial Protocol", "wrong": ["The Data Analytics Report", "The eCOA Resource Plan", "The SDTM Guide"] },
+      { "team": "sbp", "q": "What kind of team is SBP, in terms of therapeutic area coverage?", "correct": "Centralized, supporting all therapeutic areas", "wrong": ["Split by single therapeutic area", "Outsourced per study", "Regional only"] },
+      { "team": "da", "q": "How many Data Analysts make up the DA team?", "correct": "37", "wrong": ["15", "60", "8"] },
+      { "team": "da", "q": "Roughly how many studies does the DA team support?", "correct": "Over 100", "wrong": ["About 10", "Around 500", "25"] },
+      { "team": "da", "q": "Which of these is NOT a therapeutic area DA supports?", "correct": "Cardiology", "wrong": ["Oncology", "Autoimmune", "Neurosciences"] },
+      { "team": "da", "q": "Which core tools does the DA team build with?", "correct": "Power BI, Power Apps and SAS", "wrong": ["Veeva and Atom5 only", "Excel macros only", "SORT and SBP ACE"] },
+      { "team": "da", "q": "DA supports data cleaning across which span of a study?", "correct": "First Patient First Visit to Last Patient Last Visit", "wrong": ["Only during database lock", "Only during site initiation", "Post-marketing only"] },
+      { "team": "da", "q": "What does DA’s Innovation Group focus on?", "correct": "Automation and multi-molecule projects", "wrong": ["Recruiting new analysts", "Marketing the team externally", "Building eCOA scales"] },
+      { "team": "da", "q": "Which of these is one of DA’s reporting tools?", "correct": "DIVA", "wrong": ["Atom5", "SORT", "SBP ACE"] },
+      { "team": "overview", "q": "Which three teams sit under Strategic Capabilities?", "correct": "eCOA, SBP and DA", "wrong": ["eCOA, DM and CTF", "SBP, CRS and MDIT", "DA, Statistics and CDS"] },
+      { "team": "overview", "q": "Per their team write-ups, which teams have been recognized with SDNA Star Awards and Innovator Awards?", "correct": "eCOA and SBP", "wrong": ["Only DA", "All three teams equally", "Only eCOA"] },
+      { "team": "overview", "q": "Which team’s work begins with reviewing the Clinical Trial Protocol?", "correct": "SBP", "wrong": ["eCOA", "DA", "None of them"] },
+      { "team": "overview", "q": "Which team runs a Veeva CDB build cycle of about 1–2 weeks?", "correct": "SBP", "wrong": ["eCOA", "DA", "All three"] },
+      { "team": "ecoa", "q": "What is the primary goal of the eCOA team?", "correct": "Enhance data quality and streamline the clinical trial process", "wrong": ["Reduce headcount across therapeutic areas", "Replace SBP’s database build work", "Manage site payments"] },
+      { "team": "ecoa", "q": "During the Planning phase, what does the eCOA team focus on?", "correct": "Identifying scales and working through copyright approvals", "wrong": ["Running go-live checklists", "Building the Veeva database", "Creating CDB listings"] },
+      { "team": "ecoa", "q": "Which phase officially kicks off the eCOA build and aligns all stakeholders?", "correct": "Kick-Off phase", "wrong": ["UAT", "Decommissioning", "Planning"] },
+      { "team": "ecoa", "q": "What happens during eCOA’s Decommissioning phase?", "correct": "Site and study close-out activities during database lock", "wrong": ["Initial scale selection", "Go-live deployment", "Resource planning kickoff"] },
+      { "team": "ecoa", "q": "What does eCOA stand for?", "correct": "Electronic Clinical Outcome Assessments", "wrong": ["Enhanced Clinical Outcomes Analysis", "Electronic Clinical Operations Automation", "Enterprise Clinical Oversight Application"] },
+      { "team": "sbp", "q": "What does SBP build inside Veeva, based on the protocol?", "correct": "A structured schedule of visits with forms for each visit", "wrong": ["A patient recruitment forecast", "A safety signal detection model", "A budget tracking dashboard"] },
+      { "team": "sbp", "q": "Which Veeva module is used to create CDB listings?", "correct": "The CDB module", "wrong": ["The RTSM module", "The eTMF module", "The Payments module"] },
+      { "team": "sbp", "q": "CDB listings pull collected data into which format for analysis?", "correct": "SDTM format", "wrong": ["CSV format", "ODM format", "FHIR format"] },
+      { "team": "sbp", "q": "What are the two tabs inside CDB Validation Automation?", "correct": "CDB Test Cases Creation and CDB Listings Review", "wrong": ["Data Verification Review and CRF Review", "Build and Go-live", "Requirement Gathering and UAT"] },
+      { "team": "sbp", "q": "Which three tabs make up SORT?", "correct": "Data Verification Review, Dynamics Spec Review and CRF Review", "wrong": ["CDB Test Cases Creation and CDB Listings Review", "Build, Test and Deploy", "Planning, Conduct and Decommissioning"] },
+      { "team": "sbp", "q": "What does the Edit Check SDS Verification Tool confirm?", "correct": "That all data checks from the Study Data Checks Specifications are programmed", "wrong": ["That translations are complete", "That resource plans are approved", "That eCOA scales have copyright clearance"] },
+      { "team": "sbp", "q": "Which teams does SBP collaborate with globally?", "correct": "DM, DA, eCOA, CTF, CRS and MDIT", "wrong": ["Only Statistics and CDS", "Only external vendors", "Only Regulatory Affairs"] },
+      { "team": "sbp", "q": "What is SBP’s role in the final data submission?", "correct": "Primary source for electronically collecting data used in the final submission", "wrong": ["Secondary QC reviewer only", "Post-submission archiving only", "Marketing liaison for the study"] },
+      { "team": "da", "q": "What does DA stand for?", "correct": "Data Analytics", "wrong": ["Data Assurance", "Diagnostic Analytics", "Database Administration"] },
+      { "team": "da", "q": "Which two DA reports relate to tracking tumor response in oncology studies?", "correct": "RECIST report and Lesion report", "wrong": ["DBL Metrics and eCompare tool", "Visit Projection Tracker and CGM", "Adjudication and SMILE"] },
+      { "team": "da", "q": "Which stakeholders does DA deliver reporting solutions to?", "correct": "CDRs, medical reviewers, SBP, eCOA programmers, statistical programmers and statisticians", "wrong": ["Only external vendors", "Only site coordinators", "Only regulatory affairs"] },
+      { "team": "da", "q": "What does FPFV stand for — the starting point of DA’s data-cleaning support?", "correct": "First Patient First Visit", "wrong": ["Final Patient Follow-up Visit", "First Protocol Filing Version", "Full Patient Field Verification"] }
+    ];
+
+    // State Variables
+    let activeQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let userName = "";
+
+    // DOM Elements
+    const menuScreen = document.getElementById("menu-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultScreen = document.getElementById("result-screen");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const questionText = document.getElementById("question");
+    const optionsContainer = document.getElementById("options");
+    const progress = document.getElementById("progress");
+    const questionCountText = document.getElementById("question-count");
+    const teamTag = document.getElementById("team-tag");
+    const finalScoreText = document.getElementById("final-score");
+    const totalQuestionsText = document.getElementById("total-questions");
+    const feedbackText = document.getElementById("feedback-text");
+    const feedbackUser = document.getElementById("feedback-user");
+    const nameInput = document.getElementById("username");
+    const dynamicSubtitle = document.getElementById("dynamic-subtitle");
+
+    // Event Listeners
+    startBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", showMenu);
+
+    // Enter Key shortcut for Name input
+    nameInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        startQuiz();
+      }
+    });
+
+    // Core Logic
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz() {
+      // Capture User Name
+      userName = nameInput.value.trim() || "Unconference Guest";
+
+      // Pool all questions together for a unified quiz
+      activeQuestions = [...quizData];
+      shuffle(activeQuestions);
+      
+      // Cap at 10 random questions for interactive gameplay at the kiosk
+      if (activeQuestions.length > 10) {
+        activeQuestions = activeQuestions.slice(0, 10);
+      }
+
+      currentQuestionIndex = 0;
+      score = 0;
+
+      menuScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      dynamicSubtitle.classList.add("hidden"); // Hide subtitle during quiz for cleaner UI
+      quizScreen.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      nextBtn.classList.add("hidden");
+      const item = activeQuestions[currentQuestionIndex];
+      
+      // Update metadata & progress
+      questionCountText.textContent = `Question ${currentQuestionIndex + 1} of ${activeQuestions.length}`;
+      teamTag.textContent = item.team === "overview" ? "SC OVERVIEW" : item.team.toUpperCase();
+      
+      const progressPercent = ((currentQuestionIndex) / activeQuestions.length) * 100;
+      progress.style.width = `${progressPercent}%`;
+
+      questionText.textContent = item.q;
+      optionsContainer.innerHTML = "";
+
+      // Pool and shuffle choices
+      const choices = [item.correct, ...item.wrong];
+      shuffle(choices);
+
+      choices.forEach(choice => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = choice;
+        div.addEventListener("click", () => selectOption(div, item.correct));
+        optionsContainer.appendChild(div);
+      });
+    }
+
+    function selectOption(selectedElement, correctAnswer) {
+      const options = optionsContainer.querySelectorAll(".option");
+      
+      options.forEach(opt => {
+        opt.classList.add("disabled");
+        // Instantly highlight correct/incorrect choices
+        if (opt.textContent === correctAnswer) {
+          opt.classList.add("correct");
+        }
+      });
+
+      if (selectedElement.textContent === correctAnswer) {
+        score++;
+      } else {
+        selectedElement.classList.add("wrong");
+      }
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < activeQuestions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      dynamicSubtitle.classList.remove("hidden");
+      
+      progress.style.width = `100%`;
+      finalScoreText.textContent = score;
+      totalQuestionsText.textContent = activeQuestions.length;
+
+      // Dynamic warm feedback (Not heavily competitive, celebrating taking part)
+      feedbackUser.textContent = `Thanks for stopping by, ${userName}!`;
+      
+      if (score === activeQuestions.length) {
+        feedbackText.textContent = "Spectacular effort! You have absolute expertise across eCOA, SBP, and DA operations. Enjoy the rest of the SDnA Unconference!";
+      } else if (score >= 7) {
+        feedbackText.textContent = "Fantastic score! You clearly have a strong grasp of our team functions. We appreciate you exploring the Strategic Capabilities corner!";
+      } else {
+        feedbackText.textContent = "Excellent effort! Taking this brief run is a great way to discover how eCOA, SBP, and DA sync up to power data cleaning and database builds.";
+      }
+    }
+
+    function showMenu() {
+      resultScreen.classList.add("hidden");
+      menuScreen.classList.remove("hidden");
+      nameInput.value = ""; // clear name for the next guest
+    }
+  </script>
+</body>
+</html>
